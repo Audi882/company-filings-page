@@ -1,0 +1,2123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Company Story — Corporate Filings Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --ink: #0F172A;
+      --ink-2: #334155;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --brand: #0F766E;
+      --brand-dark: #115E59;
+      --brand-soft: #ECFDF5;
+      --brand-border: #99F6E4;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+      --red: #B91C1C;
+      --red-soft: #FEF2F2;
+      --red-border: #FECACA;
+      --blue: #1D4ED8;
+      --blue-soft: #EFF6FF;
+      --blue-border: #BFDBFE;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 20px rgba(15, 23, 42, 0.04);
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0F766E 0%, #0F172A 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      padding-left: 10px;
+      border-left: 1px solid var(--border-strong);
+      display: none;
+    }
+    @media (min-width: 640px) { .brand-sub { display: inline; } }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-alt); border-color: #94A3B8; }
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--ink-2);
+    }
+    .btn-ghost:hover { background: var(--surface-alt); border-color: transparent; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Container */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Banner / Alert */
+    .notice {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: #1E3A8A;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+    .notice.amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: #78350F;
+    }
+
+    /* Hero Card */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 640px) { .hero { padding: 20px; } }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .company-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+    .pill.teal { background: var(--brand-soft); border-color: var(--brand-border); color: var(--brand-dark); }
+    .pill.amber { background: var(--amber-soft); border-color: var(--amber-border); color: #92400E; }
+    .pill.red { background: var(--red-soft); border-color: var(--red-border); color: #991B1B; }
+    .pill.blue { background: var(--blue-soft); border-color: var(--blue-border); color: #1E40AF; }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3.6vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+    .story-lead {
+      margin: 12px 0 0;
+      font-size: 15.5px;
+      line-height: 1.62;
+      color: var(--ink-2);
+      max-width: 78ch;
+    }
+
+    /* Controls bar */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 18px;
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 15px 16px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-family: var(--mono);
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .kpi-value.teal { color: var(--brand-dark); }
+    .kpi-value.amber { color: var(--amber); }
+    .kpi-value.red { color: var(--red); }
+    .kpi-sub {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Audience Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      margin-bottom: 22px;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .nav-tab:hover { border-color: #94A3B8; }
+    .nav-tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    /* Section Card */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 640px) { .section-card { padding: 18px; } }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .section-head h2 {
+      margin: 0 0 4px;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .section-head p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
+    .chart-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #FFFFFF;
+    }
+    .chart-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin: 0 0 2px;
+    }
+    .chart-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+    .chart-wrap {
+      position: relative;
+      height: 270px;
+      width: 100%;
+    }
+
+    /* Anomalies */
+    .issues-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 820px) { .issues-grid { grid-template-columns: 1fr; } }
+    .issue-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--surface);
+    }
+    .issue-card.high { border-left-color: var(--red); background: #FFFCFC; }
+    .issue-card.medium { border-left-color: var(--amber); background: #FFFEFA; }
+    .issue-card.info { border-left-color: var(--blue); background: #FBFDFF; }
+
+    .issue-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .issue-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .issue-body {
+      font-size: 13px;
+      color: var(--ink-2);
+      margin: 0 0 8px;
+    }
+    .issue-handling {
+      font-size: 12.5px;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .issue-handling strong { color: var(--ink); }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 26px;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: var(--border);
+    }
+    .tl-item {
+      position: relative;
+      padding: 0 0 22px 0;
+    }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-dot {
+      position: absolute;
+      left: -26px;
+      top: 5px;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--brand);
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 1px var(--border-strong);
+    }
+    .tl-dot.warn { background: var(--amber); }
+    .tl-dot.danger { background: var(--red); }
+    .tl-dot.muted { background: #94A3B8; }
+    .tl-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .tl-fy {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .tl-desc {
+      font-size: 14px;
+      color: var(--ink-2);
+      margin: 0 0 6px;
+    }
+    .tl-meta {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    /* Snapshot Grid (Directors / Capital / Debt) */
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 820px) { .facts-grid { grid-template-columns: 1fr; } }
+    .fact-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px;
+      background: var(--bg);
+    }
+    .fact-box h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .fact-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+    .fact-list li {
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .fact-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+
+    /* Tables */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .input, .select {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      font-size: 13px;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: 2px solid rgba(15, 118, 110, 0.25);
+      border-color: var(--brand);
+    }
+    .input.search { flex: 1; min-width: 190px; }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+    thead th {
+      background: var(--surface-alt);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--ink-2);
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr.warn-row td { background: #FFFBF2; }
+    tbody tr.superseded-row td { color: var(--muted); }
+    .mono { font-family: var(--mono); font-size: 0.92em; }
+    .num { font-family: var(--mono); white-space: nowrap; text-align: right; }
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Empty / Error State */
+    .state-card {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 44px 24px;
+      text-align: center;
+      max-width: 680px;
+      margin: 28px auto;
+    }
+    .state-card.error {
+      border-style: solid;
+      border-color: var(--red-border);
+      background: #FFFCFC;
+    }
+    .state-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      color: var(--brand);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .state-card.error .state-icon {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+    .state-card h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+    .state-card p {
+      margin: 0 auto 18px;
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 50ch;
+    }
+    .state-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .error-detail {
+      margin: 0 auto 18px;
+      text-align: left;
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      color: #7F1D1D;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      max-width: 540px;
+      overflow-wrap: anywhere;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+    }
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg);
+    }
+    .textarea {
+      width: 100%;
+      min-height: 220px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      resize: vertical;
+      color: var(--ink);
+      background: #F8FAFC;
+    }
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      background: var(--bg);
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .dropzone.drag {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 28px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      z-index: 100;
+      display: none;
+    }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">FS</span>
+        <span>Company Story</span>
+        <span class="brand-sub">Corporate Filings Intelligence</span>
+      </a>
+      <div class="top-actions">
+        <button class="btn" id="btnOpenData" type="button">Load / Test JSON</button>
+        <button class="btn" id="btnDownloadJson" type="button">Download JSON</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <!-- Dynamic app container -->
+    <div id="app"></div>
+  </main>
+
+  <!-- Data Input Modal -->
+  <div class="modal-backdrop" id="dataModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Load or test company filings JSON</h3>
+        <button class="btn btn-sm btn-ghost" id="btnCloseModal" type="button" aria-label="Close">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="preset-row">
+          <button class="btn btn-sm" id="btnPresetSample" type="button">Tarangini sample (19)</button>
+          <button class="btn btn-sm" id="btnPresetLong" type="button">Stress test: Long (240)</button>
+          <button class="btn btn-sm" id="btnPresetEmpty" type="button">Test empty input</button>
+          <button class="btn btn-sm" id="btnPresetBad" type="button">Test malformed JSON</button>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          Drop a <strong>.json</strong> file here, or
+          <label style="color: var(--brand); font-weight: 600; cursor: pointer; text-decoration: underline;">
+            browse from device
+            <input type="file" id="fileInput" accept=".json,application/json" style="display:none;" />
+          </label>
+        </div>
+
+        <label for="jsonTextarea" style="display:block; font-size:12.5px; font-weight:600; margin-bottom:6px; color:var(--ink-2);">Paste JSON directly</label>
+        <textarea class="textarea" id="jsonTextarea" placeholder='{ "company": "Example Pvt Ltd", "filings": [ ... ] }'></textarea>
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:12px; color:var(--muted);">Processed 100% locally in your browser.</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" id="btnClearText" type="button">Clear</button>
+          <button class="btn btn-primary" id="btnParseJson" type="button">Analyze JSON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// =========================================================================
+// 1. DEFAULT SAMPLE DATA (Tarangini Packaging Private Limited — exact JSON)
+// =========================================================================
+const SAMPLE_DATA = {
+  note: "This company and every figure are made up.",
+  company: "Tarangini Packaging Private Limited",
+  filings: [
+    { id: "S1001", form: "Incorporation", filed: "2016-07-11", financial_year: null, directors: ["Meera Joshi", "Arvind Rao"], capital_inr: 100000 },
+    { id: "S1014", form: "Accounts", filed: "2017-10-28", financial_year: "2016-17", unit: "rupees", revenue: 1840000, profit: -310000 },
+    { id: "S1015", form: "Annual return", filed: "2017-11-26", financial_year: "2016-17", shareholders: 2 },
+    { id: "S1042", form: "Accounts", filed: "2018-10-30", financial_year: "2017-18", unit: "lakhs", revenue: 96.4, profit: 4.1 },
+    { id: "S1043", form: "Annual return", filed: "2018-11-29", financial_year: "2017-18", shareholders: 2 },
+    { id: "S1077", form: "Share allotment", filed: "2019-02-15", financial_year: null, shares: 15000, raised_inr: 4500000 },
+    { id: "S1081", form: "Accounts", filed: "29/10/2019", financial_year: "2018-19", unit: "lakhs", revenue: 214.7, profit: 18.2 },
+    { id: "S1081", form: "Accounts", filed: "2019-10-29", financial_year: "2018-19", unit: "lakhs", revenue: 214.7, profit: 18.2 },
+    { id: "S1102", form: "Loan registered", filed: "2020-01-20", financial_year: null, lender: "Sample Bank", amount_inr: 12000000 },
+    { id: "S1129", form: "Accounts", filed: "2021-01-12", financial_year: "2019-20", unit: "lakhs", revenue: 198.3, profit: -22.6 },
+    { id: "S1130", form: "Director left", filed: "2020-12-02", financial_year: null, name: "Arvind Rao" },
+    { id: "S1131", form: "Director joined", filed: "2020-12-02", financial_year: null, name: "Farah Khan" },
+    { id: "S1166", form: "Accounts", filed: "2022-10-27", financial_year: "2021-22", unit: "lakhs", revenue: 402.9, profit: 31.5 },
+    { id: "S1171", form: "Accounts", filed: "2022-12-15", financial_year: "2021-22", unit: "lakhs", revenue: 412.9, profit: 29.8, note: "Revised" },
+    { id: "S1190", form: "Loan repaid", filed: "2019-06-30", financial_year: null, lender: "Sample Bank", amount_inr: 12000000 },
+    { id: "S1204", form: "Accounts", filed: "2023-10-29", financial_year: "2022-23", unit: "crores", revenue: 6.38, profit: 0.54 },
+    { id: "S1205", form: "Annual return", filed: "2023-11-28", financial_year: "2022-23", shareholders: 5 },
+    { id: "S1239", form: "Accounts", filed: "2024-10-30", financial_year: "2023-24", unit: "lakhs", revenue: 8.91, profit: 0.77 },
+    { id: "S1266", form: "Accounts", filed: "2025-10-30", financial_year: "2024-25", unit: "lakhs", revenue: 1124.6, profit: 102.3 }
+  ]
+};
+
+// =========================================================================
+// 2. APPLICATION STATE
+// =========================================================================
+const state = {
+  mode: "ready",           // "ready" | "empty" | "error"
+  errorMessage: "",
+  rawObject: SAMPLE_DATA,
+  parsed: null,
+  unit: "lakhs",           // "lakhs" | "crores"
+  fixSuspectedUnits: true, // toggle for unit-typo auto-correction preview
+  activeTab: "all",        // "all" | "financials" | "governance" | "ledger"
+  searchQuery: "",
+  formFilter: "all",
+  onlyFlagged: false,
+  page: 1,
+  pageSize: 15,
+  showAllTimeline: false
+};
+
+let revenueChart = null;
+let profitChart = null;
+
+// =========================================================================
+// 3. UTILITIES & NORMALIZATION
+// =========================================================================
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function parseDate(raw) {
+  if (!raw || typeof raw !== "string") return { iso: null, ok: false, raw: String(raw || "") };
+  const s = raw.trim();
+  // YYYY-MM-DD
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) {
+    const dt = new Date(`${m[1]}-${m[2]}-${m[3]}T00:00:00Z`);
+    if (!Number.isNaN(dt.getTime())) return { iso: s, date: dt, format: "iso", ok: true, raw: s };
+  }
+  // DD/MM/YYYY
+  m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (m) {
+    const iso = `${m[3]}-${m[2]}-${m[1]}`;
+    const dt = new Date(`${iso}T00:00:00Z`);
+    if (!Number.isNaN(dt.getTime())) return { iso, date: dt, format: "dmy", ok: true, raw: s };
+  }
+  return { iso: null, date: null, format: "unknown", ok: false, raw: s };
+}
+
+function formatDateNice(iso) {
+  if (!iso) return "Unknown date";
+  const dt = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(dt.getTime())) return iso;
+  return dt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+function fyStartYear(fy) {
+  if (!fy || typeof fy !== "string") return null;
+  const m = fy.match(/^(\d{4})/);
+  return m ? Number(m[1]) : null;
+}
+
+function makeFyString(startYr) {
+  return `${startYr}-${String((startYr + 1) % 100).padStart(2, "0")}`;
+}
+
+function toLakhs(val, unit) {
+  if (typeof val !== "number" || !Number.isFinite(val)) return null;
+  const u = String(unit || "lakhs").toLowerCase().trim();
+  if (u === "rupees" || u === "inr" || u === "rs") return val / 100000;
+  if (u === "crores" || u === "crore" || u === "cr") return val * 100;
+  if (u === "lakhs" || u === "lakh" || u === "l") return val;
+  if (u === "thousands" || u === "k") return val / 100;
+  return null;
+}
+
+function fmtMoney(lakhs, targetUnit) {
+  if (lakhs === null || lakhs === undefined || !Number.isFinite(lakhs)) return "—";
+  const sign = lakhs < 0 ? "−" : "";
+  const abs = Math.abs(lakhs);
+  if (targetUnit === "crores") {
+    const cr = abs / 100;
+    return `${sign}₹${cr.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Cr`;
+  }
+  return `${sign}₹${abs.toLocaleString("en-IN", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}L`;
+}
+
+function fmtInrFull(inr) {
+  if (typeof inr !== "number" || !Number.isFinite(inr)) return "—";
+  return `₹${inr.toLocaleString("en-IN")}`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+// =========================================================================
+// 4. CORE PARSER & ANOMALY DETECTOR
+// =========================================================================
+function analyzeDataset(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    throw new Error("Input must be a JSON object with a 'company' name and a 'filings' array.");
+  }
+  if (!Array.isArray(raw.filings)) {
+    throw new Error("Missing or invalid 'filings' array. Expected structure: { \"company\": \"...\", \"filings\": [ ... ] }.");
+  }
+  if (raw.filings.length === 0) {
+    return { empty: true, company: raw.company || "Unnamed Company", note: raw.note || "" };
+  }
+
+  const company = typeof raw.company === "string" && raw.company.trim() ? raw.company.trim() : "Unnamed Company";
+  const note = typeof raw.note === "string" ? raw.note.trim() : "";
+
+  const issues = [];
+  const rowFlags = new Map(); // index -> array of badge strings
+  const addFlag = (idx, label) => {
+    if (!rowFlags.has(idx)) rowFlags.set(idx, []);
+    if (!rowFlags.get(idx).includes(label)) rowFlags.get(idx).push(label);
+  };
+
+  // Step 1: Parse dates & flag malformed entries
+  const normalizedRows = raw.filings.map((f, idx) => {
+    const safe = f && typeof f === "object" ? f : {};
+    const dt = parseDate(safe.filed);
+    if (safe.filed && !dt.ok) {
+      addFlag(idx, "Bad date");
+    } else if (dt.format === "dmy") {
+      addFlag(idx, "Date format");
+    }
+    return {
+      ...safe,
+      _idx: idx,
+      _id: safe.id ? String(safe.id) : `ROW-${idx + 1}`,
+      _form: safe.form ? String(safe.form) : "Unknown form",
+      _iso: dt.iso,
+      _dateObj: dt.date,
+      _dateOk: dt.ok,
+      _dateFormat: dt.format,
+      _rawDate: safe.filed || "",
+      _isDuplicate: false,
+      _isSuperseded: false,
+      _suspectedUnitTypo: false
+    };
+  });
+
+  // Step 2: Detect duplicate IDs
+  const seenById = new Map();
+  const duplicatePairs = [];
+  normalizedRows.forEach((row) => {
+    if (seenById.has(row._id)) {
+      const first = seenById.get(row._id);
+      // Prefer ISO date formatted record as canonical
+      if (first._dateFormat !== "iso" && row._dateFormat === "iso") {
+        first._isDuplicate = true;
+        addFlag(first._idx, "Duplicate (dropped)");
+        addFlag(row._idx, "Deduplicated");
+        duplicatePairs.push({ id: row._id, kept: row._rawDate, dropped: first._rawDate, form: row._form, fy: row.financial_year });
+        seenById.set(row._id, row);
+      } else {
+        row._isDuplicate = true;
+        addFlag(row._idx, "Duplicate (dropped)");
+        addFlag(first._idx, "Deduplicated");
+        duplicatePairs.push({ id: row._id, kept: first._rawDate, dropped: row._rawDate, form: row._form, fy: row.financial_year });
+      }
+    } else {
+      seenById.set(row._id, row);
+    }
+  });
+
+  if (duplicatePairs.length > 0) {
+    const sampleIds = [...new Set(duplicatePairs.map(d => d.id))].slice(0, 4).join(", ");
+    issues.push({
+      severity: "medium",
+      tag: "Duplicate records",
+      title: `${duplicatePairs.length} duplicate filing entr${duplicatePairs.length === 1 ? "y" : "ies"} removed (${sampleIds})`,
+      description: `The same filing ID appeared more than once${duplicatePairs.some(d => d.kept !== d.dropped) ? " using different date formats (e.g., DD/MM/YYYY vs YYYY-MM-DD)" : ""}.`,
+      handling: "Standardized all dates to ISO format and kept one canonical record per filing ID so nothing is double-counted."
+    });
+  }
+
+  const uniqueRows = normalizedRows.filter(r => !r._isDuplicate);
+
+  // Step 3: Mixed units check across Accounts
+  const accountUnits = new Set(
+    uniqueRows.filter(r => r._form.toLowerCase() === "accounts" && r.unit).map(r => String(r.unit).toLowerCase())
+  );
+  if (accountUnits.size > 1) {
+    issues.push({
+      severity: "info",
+      tag: "Mixed units",
+      title: `Accounts reported in ${[...accountUnits].join(", ")}`,
+      description: "Different financial years use different currency scales in the source file, making raw numbers impossible to compare directly.",
+      handling: "Converted every Accounts filing into a single selectable unit (₹ Lakhs or ₹ Crores) while preserving the original reported value in the ledger."
+    });
+  }
+
+  // Step 4: Group Accounts by FY & handle revised / superseded filings
+  const accountsByFy = new Map();
+  const revisedEvents = [];
+  uniqueRows.forEach(r => {
+    if (r._form.toLowerCase() !== "accounts") return;
+    if (!r.financial_year) {
+      addFlag(r._idx, "No FY");
+      return;
+    }
+    const revL = toLakhs(Number(r.revenue), r.unit);
+    const profL = toLakhs(Number(r.profit), r.unit);
+    if (revL === null || profL === null) {
+      addFlag(r._idx, "Invalid number/unit");
+      return;
+    }
+    r._revLakhs = revL;
+    r._profLakhs = profL;
+    if (!accountsByFy.has(r.financial_year)) accountsByFy.set(r.financial_year, []);
+    accountsByFy.get(r.financial_year).push(r);
+  });
+
+  const activeAccounts = new Map();
+  accountsByFy.forEach((list, fy) => {
+    if (list.length === 1) {
+      activeAccounts.set(fy, list[0]);
+      return;
+    }
+    // Sort: prefer note "Revised", then latest filing date
+    list.sort((a, b) => {
+      const aRev = /revised/i.test(a.note || "") ? 1 : 0;
+      const bRev = /revised/i.test(b.note || "") ? 1 : 0;
+      if (aRev !== bRev) return bRev - aRev;
+      return (b._iso || "").localeCompare(a._iso || "");
+    });
+    const winner = list[0];
+    const loser = list[1];
+    activeAccounts.set(fy, winner);
+    for (let i = 1; i < list.length; i++) {
+      list[i]._isSuperseded = true;
+      addFlag(list[i]._idx, "Superseded");
+    }
+    addFlag(winner._idx, "Revised (used)");
+    revisedEvents.push({
+      fy,
+      winnerId: winner._id,
+      loserId: loser._id,
+      revDiff: winner._revLakhs - loser._revLakhs,
+      profDiff: winner._profLakhs - loser._profLakhs
+    });
+  });
+
+  if (revisedEvents.length > 0) {
+    const r0 = revisedEvents[0];
+    const revSign = r0.revDiff >= 0 ? "+" : "−";
+    const profSign = r0.profDiff >= 0 ? "+" : "−";
+    issues.push({
+      severity: "info",
+      tag: "Revised filing",
+      title: `${revisedEvents.length} financial year${revisedEvents.length === 1 ? "" : "s"} revised after initial filing (FY ${r0.fy})`,
+      description: `${r0.winnerId} supersedes ${r0.loserId} (${revSign}₹${Math.abs(r0.revDiff).toFixed(1)}L revenue, ${profSign}₹${Math.abs(r0.profDiff).toFixed(1)}L profit).`,
+      handling: "Used the revised filing in all charts and growth totals while keeping the original archived in the filings table for audit trail."
+    });
+  }
+
+  // Step 5: Detect suspected unit typo (e.g., S1239 labeled lakhs when likely crores)
+  const fyKeysSorted = [...accountsByFy.keys()].sort((a, b) => (fyStartYear(a) || 0) - (fyStartYear(b) || 0));
+  const allAccountsSeries = fyKeysSorted.map(fy => activeAccounts.get(fy));
+  const suspectedUnitItems = [];
+
+  for (let i = 0; i < allAccountsSeries.length; i++) {
+    const cur = allAccountsSeries[i];
+    const prev = i > 0 ? allAccountsSeries[i - 1] : null;
+    const next = i < allAccountsSeries.length - 1 ? allAccountsSeries[i + 1] : null;
+    if (!cur || !prev || !next) continue;
+    const unitLower = String(cur.unit || "").toLowerCase();
+    // Heuristic: if multiplying by 100 fits smoothly between prev and next AND literal value is <10% of prev
+    if ((unitLower === "lakhs" || unitLower === "lakh") && cur._revLakhs > 0 && cur._revLakhs < prev._revLakhs * 0.15) {
+      const candidate = cur._revLakhs * 100;
+      if (candidate >= prev._revLakhs * 0.6 && candidate <= next._revLakhs * 1.4) {
+        cur._suspectedUnitTypo = true;
+        cur._altRevLakhs = candidate;
+        cur._altProfLakhs = cur._profLakhs * 100;
+        addFlag(cur._idx, "Unit typo?");
+        const curMargin = (cur._profLakhs / cur._revLakhs) * 100;
+        const prevMargin = (prev._profLakhs / prev._revLakhs) * 100;
+        suspectedUnitItems.push({
+          id: cur._id,
+          fy: cur.financial_year,
+          reportedRev: cur.revenue,
+          reportedProf: cur.profit,
+          reportedUnit: cur.unit,
+          altRevLakhs: candidate,
+          altProfLakhs: cur._altProfLakhs,
+          curMargin,
+          prevMargin
+        });
+      }
+    }
+  }
+
+  if (suspectedUnitItems.length > 0) {
+    const s0 = suspectedUnitItems[0];
+    issues.push({
+      severity: "high",
+      tag: "Suspected unit typo",
+      title: `FY ${s0.fy} (${s0.id}) appears 100× understated`,
+      description: `Reported as ${s0.reportedRev} ${s0.reportedUnit} revenue (${s0.reportedProf} ${s0.reportedUnit} profit), yet its ${s0.curMargin.toFixed(1)}% margin matches the prior year (${s0.prevMargin.toFixed(1)}%). This strongly suggests crores were mislabeled as lakhs.`,
+      handling: "Shown transparently with a live toggle above: you can view the chart and totals as ₹" + s0.altRevLakhs.toFixed(0) + "L (likely crores) or literal ₹" + s0.reportedRev + "L (as reported). Verify against audited statements."
+    });
+  }
+
+  // Step 6: Loan chronology check
+  const loansReg = uniqueRows.filter(r => /loan registered/i.test(r._form));
+  const loansRep = uniqueRows.filter(r => /loan repaid/i.test(r._form));
+  const loanConflicts = [];
+  loansRep.forEach(rep => {
+    const match = loansReg.find(reg =>
+      (reg.lender || "").toLowerCase() === (rep.lender || "").toLowerCase() &&
+      Number(reg.amount_inr) === Number(rep.amount_inr)
+    );
+    if (match && rep._dateObj && match._dateObj && rep._dateObj < match._dateObj) {
+      const days = Math.round((match._dateObj - rep._dateObj) / (1000 * 60 * 60 * 24));
+      addFlag(rep._idx, "Date conflict");
+      addFlag(match._idx, "Date conflict");
+      loanConflicts.push({ lender: rep.lender, amount: rep.amount_inr, regId: match._id, regIso: match._iso, repId: rep._id, repIso: rep._iso, days });
+    }
+  });
+
+  if (loanConflicts.length > 0) {
+    const lc = loanConflicts[0];
+    issues.push({
+      severity: "high",
+      tag: "Date conflict",
+      title: `Loan repaid ${lc.days} days before it was registered (${lc.repId} / ${lc.regId})`,
+      description: `${lc.lender} loan of ${fmtInrFull(lc.amount)} is marked repaid on ${formatDateNice(lc.repIso)} but registered on ${formatDateNice(lc.regIso)}.`,
+      handling: "Flagged in both the timeline and legal governance table without guessing the true date. Confirm original sanction letter and charge satisfaction certificate."
+    });
+  }
+
+  // Step 7: Determine full FY span & detect missing Accounts / Annual Returns
+  const allFys = new Set([...accountsByFy.keys()]);
+  uniqueRows.forEach(r => {
+    if (r.financial_year) allFys.add(r.financial_year);
+  });
+  const startYears = [...allFys].map(fyStartYear).filter(y => y !== null);
+  const minFy = startYears.length ? Math.min(...startYears) : null;
+  const maxFy = startYears.length ? Math.max(...startYears) : null;
+  const fySpan = [];
+  if (minFy !== null && maxFy !== null) {
+    for (let y = minFy; y <= maxFy; y++) fySpan.push(makeFyString(y));
+  }
+
+  const annualReturnsByFy = new Map();
+  uniqueRows.forEach(r => {
+    if (/annual return/i.test(r._form) && r.financial_year) {
+      annualReturnsByFy.set(r.financial_year, r);
+    }
+  });
+
+  const missingAccountsFys = fySpan.filter(fy => !activeAccounts.has(fy));
+  const missingArFys = fySpan.filter(fy => !annualReturnsByFy.has(fy));
+
+  if (missingAccountsFys.length > 0) {
+    issues.push({
+      severity: "high",
+      tag: "Missing financials",
+      title: `Missing Accounts for FY ${missingAccountsFys.join(", ")}`,
+      description: `No financial statements are present for ${missingAccountsFys.length} year${missingAccountsFys.length === 1 ? "" : "s"} in the FY ${fySpan[0]} to FY ${fySpan[fySpan.length - 1]} timeline.`,
+      handling: "Left as an explicit dashed gap in the charts and timeline rather than interpolating fake numbers."
+    });
+  }
+
+  if (missingArFys.length > 0) {
+    issues.push({
+      severity: "medium",
+      tag: "Compliance gap",
+      title: `Annual Return missing for ${missingArFys.length} of ${fySpan.length} financial years`,
+      description: `Absent for: ${missingArFys.map(f => "FY " + f).join(", ")}. Annual shareholder counts cannot be confirmed in those years.`,
+      handling: "Marked clearly in the year-by-year timeline and compliance summary for legal/company-secretary follow-up."
+    });
+  }
+
+  // Step 8: Corporate snapshot (directors, shareholders, capital, loans)
+  const inc = uniqueRows.find(r => /incorporation/i.test(r._form));
+  const currentDirectors = new Set(inc && Array.isArray(inc.directors) ? inc.directors : []);
+  const directorEvents = uniqueRows
+    .filter(r => /director (left|joined)/i.test(r._form))
+    .sort((a, b) => (a._iso || "").localeCompare(b._iso || ""));
+  directorEvents.forEach(ev => {
+    if (/left/i.test(ev._form) && ev.name) currentDirectors.delete(ev.name);
+    if (/joined/i.test(ev._form) && ev.name) currentDirectors.add(ev.name);
+  });
+
+  const allotments = uniqueRows.filter(r => /allotment/i.test(r._form));
+  const totalCapitalRaisedInr = (inc && Number(inc.capital_inr) ? Number(inc.capital_inr) : 0) +
+    allotments.reduce((s, a) => s + (Number(a.raised_inr) || 0), 0);
+
+  const shareholderPoints = [...annualReturnsByFy.entries()]
+    .sort((a, b) => (fyStartYear(a[0]) || 0) - (fyStartYear(b[0]) || 0))
+    .map(([fy, row]) => ({ fy, count: row.shareholders, id: row._id }));
+
+  const latestShareholders = shareholderPoints.length ? shareholderPoints[shareholderPoints.length - 1] : null;
+
+  // Step 9: Unique forms for filter dropdown
+  const uniqueForms = [...new Set(normalizedRows.map(r => r._form))].sort();
+
+  return {
+    empty: false,
+    company,
+    note,
+    rawCount: normalizedRows.length,
+    uniqueCount: uniqueRows.length,
+    effectiveCount: uniqueRows.filter(r => !r._isSuperseded).length,
+    issues,
+    rows: normalizedRows,
+    uniqueRows,
+    rowFlags,
+    fySpan,
+    activeAccounts,
+    annualReturnsByFy,
+    suspectedUnitItems,
+    loanConflicts,
+    missingAccountsFys,
+    missingArFys,
+    revisedEvents,
+    inc,
+    currentDirectors: [...currentDirectors],
+    directorEvents,
+    allotments,
+    totalCapitalRaisedInr,
+    loansReg,
+    loansRep,
+    shareholderPoints,
+    latestShareholders,
+    uniqueForms
+  };
+}
+
+// =========================================================================
+// 5. STRESS TEST GENERATOR (240 FILINGS)
+// =========================================================================
+function buildLongDataset() {
+  const filings = [
+    { id: "L1001", form: "Incorporation", filed: "2010-04-12", financial_year: null, directors: ["Ananya Nair", "Rohan Kulkarni"], capital_inr: 500000 }
+  ];
+  let seq = 1002;
+  for (let y = 2010; y <= 2024; y++) {
+    const fy = makeFyString(y);
+    const rev = Number((40 * Math.pow(1.22, y - 2010)).toFixed(1));
+    const prof = Number((rev * (y === 2019 ? -0.04 : 0.085)).toFixed(1));
+    filings.push({
+      id: `L${seq++}`,
+      form: "Accounts",
+      filed: `${y + 1}-10-28`,
+      financial_year: fy,
+      unit: "lakhs",
+      revenue: rev,
+      profit: prof
+    });
+    if (y % 2 === 0) {
+      filings.push({
+        id: `L${seq++}`,
+        form: "Annual return",
+        filed: `${y + 1}-11-26`,
+        financial_year: fy,
+        shareholders: 2 + Math.floor((y - 2010) / 3)
+      });
+    }
+    // Add periodic compliance filings to hit ~240 entries
+    for (let q = 1; q <= 14; q++) {
+      const m = String(((q - 1) % 12) + 1).padStart(2, "0");
+      filings.push({
+        id: `L${seq++}`,
+        form: q % 3 === 0 ? "Board resolution" : q % 2 === 0 ? "Tax / GST return" : "Charge update",
+        filed: `${y}-${m}-15`,
+        financial_year: fy,
+        note: `Routine statutory filing #${q} for FY ${fy}`
+      });
+    }
+  }
+  return {
+    note: "Generated 240-filing stress-test dataset (fictional).",
+    company: "Dakshin Precision Components Pvt Ltd",
+    filings: filings.slice(0, 240)
+  };
+}
+
+// =========================================================================
+// 6. RENDERING
+// =========================================================================
+function destroyCharts() {
+  if (revenueChart) { revenueChart.destroy(); revenueChart = null; }
+  if (profitChart) { profitChart.destroy(); profitChart = null; }
+}
+
+function getEffectiveSeries(p) {
+  return p.fySpan.map(fy => {
+    const row = p.activeAccounts.get(fy);
+    if (!row) return { fy, missing: true, rev: null, prof: null, margin: null, row: null };
+    const useAlt = state.fixSuspectedUnits && row._suspectedUnitTypo;
+    const rev = useAlt ? row._altRevLakhs : row._revLakhs;
+    const prof = useAlt ? row._altProfLakhs : row._profLakhs;
+    const margin = rev > 0 ? (prof / rev) * 100 : null;
+    return { fy, missing: false, rev, prof, margin, row, usingAlt: useAlt };
+  });
+}
+
+function buildStoryParagraph(p, series) {
+  const valid = series.filter(s => !s.missing && s.rev !== null);
+  const first = valid[0];
+  const last = valid[valid.length - 1];
+  const incYr = p.inc && p.inc._iso ? p.inc._iso.slice(0, 4) : (p.fySpan[0] ? p.fySpan[0].slice(0, 4) : "—");
+  const highIssues = p.issues.filter(i => i.severity === "high").length;
+
+  let text = `Founded in ${incYr}`;
+  if (p.inc && p.inc.capital_inr) text += ` with ${fmtInrFull(p.inc.capital_inr)} starting capital`;
+  if (first && last && first.rev > 0 && valid.length > 1) {
+    const mult = last.rev / first.rev;
+    text += `, ${p.company} grew revenue from ${fmtMoney(first.rev, state.unit)} (FY ${first.fy}) to ${fmtMoney(last.rev, state.unit)} (FY ${last.fy})${mult >= 1.5 ? ` — a ${mult.toFixed(1)}× jump` : ""}`;
+  }
+  text += ".";
+  if (last && last.prof !== null) {
+    text += ` In FY ${last.fy}, it earned ${fmtMoney(last.prof, state.unit)}${last.margin !== null ? ` (${last.margin.toFixed(1)}% net margin)` : ""}.`;
+  }
+  if (highIssues > 0) {
+    text += ` Before relying on these records for a bank, investor, or audit, resolve the ${highIssues} high-priority data issue${highIssues === 1 ? "" : "s"} flagged below.`;
+  } else if (p.issues.length > 0) {
+    text += ` We found ${p.issues.length} minor record note${p.issues.length === 1 ? "" : "s"} and handled them automatically below.`;
+  } else {
+    text += ` No anomalies were detected across ${p.rawCount} filings.`;
+  }
+  return text;
+}
+
+function renderEmptyState() {
+  destroyCharts();
+  document.getElementById("app").innerHTML = `
+    <div class="state-card">
+      <div class="state-icon">{}</div>
+      <h2>No filings loaded yet</h2>
+      <p>Upload a company filings JSON file, paste JSON text, or load the Tarangini Packaging sample to generate a readable story, financial charts, and anomaly report.</p>
+      <div class="state-actions">
+        <button class="btn btn-primary" type="button" id="emptyLoadSample">Load Tarangini sample</button>
+        <button class="btn" type="button" id="emptyOpenUpload">Upload or paste JSON</button>
+      </div>
+    </div>
+  `;
+  document.getElementById("emptyLoadSample").addEventListener("click", () => loadJsonObject(SAMPLE_DATA, "Loaded Tarangini Packaging sample"));
+  document.getElementById("emptyOpenUpload").addEventListener("click", openDataModal);
+}
+
+function renderErrorState(msg) {
+  destroyCharts();
+  document.getElementById("app").innerHTML = `
+    <div class="state-card error">
+      <div class="state-icon">!</div>
+      <h2>Could not read that JSON</h2>
+      <p>The input didn&rsquo;t match a valid filings file. Check the message below, fix the JSON, or switch back to the sample dataset.</p>
+      <div class="error-detail">${escapeHtml(msg)}</div>
+      <div class="state-actions">
+        <button class="btn btn-primary" type="button" id="errEditJson">Edit JSON</button>
+        <button class="btn" type="button" id="errRestoreSample">Restore sample</button>
+      </div>
+    </div>
+  `;
+  document.getElementById("errEditJson").addEventListener("click", openDataModal);
+  document.getElementById("errRestoreSample").addEventListener("click", () => loadJsonObject(SAMPLE_DATA, "Restored Tarangini sample"));
+}
+
+function renderApp() {
+  if (state.mode === "empty") return renderEmptyState();
+  if (state.mode === "error") return renderErrorState(state.errorMessage);
+  const p = state.parsed;
+  if (!p || p.empty) return renderEmptyState();
+
+  const series = getEffectiveSeries(p);
+  const validSeries = series.filter(s => !s.missing && s.rev !== null);
+  const firstS = validSeries[0];
+  const lastS = validSeries[validSeries.length - 1];
+  const yrsSpan = validSeries.length > 1 ? (fyStartYear(lastS.fy) - fyStartYear(firstS.fy)) : 0;
+  const cagr = firstS && lastS && firstS.rev > 0 && yrsSpan > 0
+    ? ((Math.pow(lastS.rev / firstS.rev, 1 / yrsSpan) - 1) * 100)
+    : null;
+  const growthMult = firstS && lastS && firstS.rev > 0 ? lastS.rev / firstS.rev : null;
+
+  const highCount = p.issues.filter(i => i.severity === "high").length;
+  const hasSuspected = p.suspectedUnitItems.length > 0;
+
+  // Build filtered ledger rows
+  const q = state.searchQuery.trim().toLowerCase();
+  const filteredRows = p.rows.filter(r => {
+    if (state.formFilter !== "all" && r._form !== state.formFilter) return false;
+    if (state.onlyFlagged && !(p.rowFlags.get(r._idx) || []).length) return false;
+    if (!q) return true;
+    const hay = `${r._id} ${r._form} ${r._rawDate} ${r.financial_year || ""} ${r.name || ""} ${r.lender || ""} ${r.note || ""}`.toLowerCase();
+    return hay.includes(q);
+  });
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / state.pageSize));
+  if (state.page > totalPages) state.page = totalPages;
+  const startIdx = (state.page - 1) * state.pageSize;
+  const pageRows = filteredRows.slice(startIdx, startIdx + state.pageSize);
+
+  // Build timeline items (chronological year by year)
+  const timelineItems = p.fySpan.map(fy => {
+    const acc = p.activeAccounts.get(fy);
+    const ar = p.annualReturnsByFy.get(fy);
+    const eventsInFy = p.uniqueRows.filter(r => {
+      if (r._form.toLowerCase() === "accounts" || r._form.toLowerCase() === "annual return") return false;
+      if (r.financial_year === fy) return true;
+      if (r._iso) {
+        const dtYear = Number(r._iso.slice(0, 4));
+        const dtMonth = Number(r._iso.slice(5, 7));
+        const eventFyStart = dtMonth >= 4 ? dtYear : dtYear - 1;
+        return makeFyString(eventFyStart) === fy;
+      }
+      return false;
+    });
+
+    const isMissingAcc = !acc;
+    const isFlagged = (acc && acc._suspectedUnitTypo) || eventsInFy.some(e => (p.rowFlags.get(e._idx) || []).some(f => /conflict/i.test(f)));
+    const dotClass = isMissingAcc ? "danger" : isFlagged ? "warn" : "";
+
+    const parts = [];
+    if (acc) {
+      const useAlt = state.fixSuspectedUnits && acc._suspectedUnitTypo;
+      const revL = useAlt ? acc._altRevLakhs : acc._revLakhs;
+      const profL = useAlt ? acc._altProfLakhs : acc._profLakhs;
+      parts.push(`Revenue ${fmtMoney(revL, state.unit)} and ${profL >= 0 ? "profit" : "loss"} ${fmtMoney(profL, state.unit)}${acc._suspectedUnitTypo ? (useAlt ? " (unit corrected from lakhs → crores)" : " (as reported — suspected unit typo)") : ""}.`);
+    } else {
+      parts.push("No Accounts filing present for this year.");
+    }
+    if (ar) parts.push(`Annual return filed (${ar.shareholders} shareholder${ar.shareholders === 1 ? "" : "s"}).`);
+    else parts.push("Annual return missing.");
+
+    if (eventsInFy.length <= 4) {
+      eventsInFy.forEach(ev => {
+        if (/incorporation/i.test(ev._form)) parts.push(`Incorporated with ${fmtInrFull(ev.capital_inr)} capital.`);
+        else if (/allotment/i.test(ev._form)) parts.push(`Share allotment raised ${fmtInrFull(ev.raised_inr)} (${(ev.shares || 0).toLocaleString("en-IN")} shares).`);
+        else if (/director left/i.test(ev._form)) parts.push(`Director ${ev.name} stepped down.`);
+        else if (/director joined/i.test(ev._form)) parts.push(`Director ${ev.name} joined the board.`);
+        else if (/loan registered/i.test(ev._form)) parts.push(`${ev.lender} loan registered (${fmtInrFull(ev.amount_inr)} on ${formatDateNice(ev._iso)}).`);
+        else if (/loan repaid/i.test(ev._form)) parts.push(`${ev.lender} loan marked repaid (${fmtInrFull(ev.amount_inr)} on ${formatDateNice(ev._iso)}).`);
+        else parts.push(`${ev._form} filed (${ev._id}).`);
+      });
+    } else {
+      parts.push(`${eventsInFy.length} additional statutory filings submitted in FY ${fy}.`);
+    }
+
+    const badges = [];
+    if (isMissingAcc) badges.push(`<span class="pill red">Missing accounts</span>`);
+    if (acc && acc._suspectedUnitTypo) badges.push(`<span class="pill amber">Unit typo?</span>`);
+    if (acc && p.revisedEvents.some(rv => rv.fy === fy)) badges.push(`<span class="pill blue">Revised</span>`);
+    if (!ar) badges.push(`<span class="pill">No annual return</span>`);
+
+    return { fy, dotClass, badges: badges.join(" "), text: parts.join(" "), meta: acc ? `Accounts: ${acc._id} (${formatDateNice(acc._iso)})` : "Accounts: —" };
+  });
+
+  const maxTimelineVisible = state.showAllTimeline ? timelineItems.length : 12;
+  const visibleTimeline = timelineItems.slice(0, maxTimelineVisible);
+
+  const showFinancials = state.activeTab === "all" || state.activeTab === "financials";
+  const showGovernance = state.activeTab === "all" || state.activeTab === "governance";
+  const showLedger = state.activeTab === "all" || state.activeTab === "ledger";
+  const showIssues = state.activeTab === "all" || state.activeTab === "financials" || state.activeTab === "governance";
+
+  const appHtml = `
+    ${p.note ? `<div class="notice"><span><strong>Dataset note:</strong> ${escapeHtml(p.note)}</span><span class="mono">${p.rawCount} raw &middot; ${p.uniqueCount} unique</span></div>` : ""}
+    ${p.rawCount > 50 ? `<div class="notice amber"><span><strong>Large dataset mode active:</strong> Showing ${p.rawCount} filings with automatic pagination and grouped FY summaries so this page stays fast on phones and laptops.</span></div>` : ""}
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="company-eyebrow">
+            <span class="pill teal">${p.fySpan.length} FYs tracked</span>
+            ${p.rawCount !== p.uniqueCount ? `<span class="pill amber">${p.rawCount - p.uniqueCount} duplicate removed</span>` : ""}
+            ${highCount > 0 ? `<span class="pill red">${highCount} high-priority issue${highCount === 1 ? "" : "s"}</span>` : `<span class="pill teal">Clean record</span>`}
+          </div>
+          <h1>${escapeHtml(p.company)}</h1>
+          <p class="story-lead">${escapeHtml(buildStoryParagraph(p, series))}</p>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Latest Revenue ${lastS ? `(FY ${lastS.fy})` : ""}</div>
+          <div class="kpi-value teal">${lastS ? fmtMoney(lastS.rev, state.unit) : "—"}</div>
+          <div class="kpi-sub">${growthMult && yrsSpan > 0 ? `${growthMult.toFixed(1)}× vs FY ${firstS.fy}${cagr !== null ? ` · ${cagr.toFixed(1)}% CAGR` : ""}` : "Normalized total"}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Latest Net Profit ${lastS ? `(FY ${lastS.fy})` : ""}</div>
+          <div class="kpi-value ${lastS && lastS.prof < 0 ? "red" : ""}">${lastS ? fmtMoney(lastS.prof, state.unit) : "—"}</div>
+          <div class="kpi-sub">${lastS && lastS.margin !== null ? `${lastS.margin.toFixed(1)}% net margin` : "No profit figure"}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Data Issues Found</div>
+          <div class="kpi-value ${p.issues.length ? "amber" : "teal"}">${p.issues.length}</div>
+          <div class="kpi-sub">${highCount} high priority &middot; ${p.missingArFys.length} annual return${p.missingArFys.length === 1 ? "" : "s"} missing</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Directors &amp; Shareholders</div>
+          <div class="kpi-value">${p.currentDirectors.length} / ${p.latestShareholders ? p.latestShareholders.count : "—"}</div>
+          <div class="kpi-sub">${p.currentDirectors.length ? escapeHtml(p.currentDirectors.slice(0, 2).join(", ")) : "Not listed"}</div>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:12px; font-weight:600; color:var(--muted);">Display unit:</span>
+          <div class="segmented" role="group" aria-label="Currency display unit">
+            <button class="seg-btn ${state.unit === "lakhs" ? "active" : ""}" data-unit="lakhs" type="button">₹ Lakhs</button>
+            <button class="seg-btn ${state.unit === "crores" ? "active" : ""}" data-unit="crores" type="button">₹ Crores</button>
+          </div>
+        </div>
+
+        ${hasSuspected ? `
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:12px; font-weight:600; color:var(--muted);">FY ${escapeHtml(p.suspectedUnitItems[0].fy)} unit typo:</span>
+            <div class="segmented" role="group" aria-label="Toggle suspected unit typo correction">
+              <button class="seg-btn ${state.fixSuspectedUnits ? "active" : ""}" data-fix="1" type="button">Smart fix (Cr)</button>
+              <button class="seg-btn ${!state.fixSuspectedUnits ? "active" : ""}" data-fix="0" type="button">Literal (as filed)</button>
+            </div>
+          </div>
+        ` : ""}
+      </div>
+    </section>
+
+    <!-- AUDIENCE LENS TABS -->
+    <nav class="nav-tabs" aria-label="Report sections">
+      <button class="nav-tab ${state.activeTab === "all" ? "active" : ""}" data-tab="all" type="button">Full Story (Owner)</button>
+      <button class="nav-tab ${state.activeTab === "financials" ? "active" : ""}" data-tab="financials" type="button">Financials &amp; Audit (CA)</button>
+      <button class="nav-tab ${state.activeTab === "governance" ? "active" : ""}" data-tab="governance" type="button">Governance &amp; Legal (Lawyer)</button>
+      <button class="nav-tab ${state.activeTab === "ledger" ? "active" : ""}" data-tab="ledger" type="button">All Filings Ledger (${p.rawCount})</button>
+    </nav>
+
+    <!-- CHARTS -->
+    ${showFinancials ? `
+      <section class="section-card">
+        <div class="section-head">
+          <div>
+            <h2>How revenue and profit changed</h2>
+            <p>Normalized to ${state.unit === "crores" ? "₹ Crores" : "₹ Lakhs"}. Amber dashed bars mark suspected unit typos; gaps mark missing financial years.</p>
+          </div>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-box">
+            <h3 class="chart-title">Annual revenue (${state.unit === "crores" ? "₹ Cr" : "₹ Lakhs"})</h3>
+            <p class="chart-sub">${state.fixSuspectedUnits && hasSuspected ? "Showing FY " + escapeHtml(p.suspectedUnitItems[0].fy) + " at likely crore value" : "Showing literal normalized filings"}</p>
+            <div class="chart-wrap"><canvas id="revenueChart"></canvas></div>
+          </div>
+          <div class="chart-box">
+            <h3 class="chart-title">Net profit / loss (${state.unit === "crores" ? "₹ Cr" : "₹ Lakhs"})</h3>
+            <p class="chart-sub">Red bars indicate years with a net operating loss</p>
+            <div class="chart-wrap"><canvas id="profitChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+    ` : ""}
+
+    <!-- DATA QUALITY & HOW WE HANDLED IT -->
+    ${showIssues ? `
+      <section class="section-card">
+        <div class="section-head">
+          <div>
+            <h2>Problems hidden in the data &amp; how we handled them</h2>
+            <p>${p.issues.length} automated check${p.issues.length === 1 ? "" : "s"} flagged. We never silently alter raw records&mdash;every assumption is labeled and reversible.</p>
+          </div>
+        </div>
+        ${p.issues.length === 0 ? `<p style="color:var(--brand-dark); font-weight:600; margin:0;">All validation checks passed cleanly.</p>` : `
+          <div class="issues-grid">
+            ${p.issues.map(iss => `
+              <div class="issue-card ${iss.severity}">
+                <div class="issue-head">
+                  <span class="issue-title">${escapeHtml(iss.title)}</span>
+                  <span class="pill ${iss.severity === "high" ? "red" : iss.severity === "medium" ? "amber" : "blue"}">${escapeHtml(iss.tag)}</span>
+                </div>
+                <p class="issue-body">${escapeHtml(iss.description)}</p>
+                <div class="issue-handling"><strong>How we handled it:</strong> ${escapeHtml(iss.handling)}</div>
+              </div>
+            `).join("")}
+          </div>
+        `}
+      </section>
+    ` : ""}
+
+    <!-- GOVERNANCE & SNAPSHOT -->
+    ${showGovernance ? `
+      <section class="section-card">
+        <div class="section-head">
+          <div>
+            <h2>Board, equity &amp; debt snapshot</h2>
+            <p>Key corporate events extracted for lawyers, CAs, and lenders reviewing control and liabilities.</p>
+          </div>
+        </div>
+        <div class="facts-grid">
+          <div class="fact-box">
+            <h3>Directors</h3>
+            <ul class="fact-list">
+              ${p.currentDirectors.map(d => `<li><span>${escapeHtml(d)}</span><span class="pill teal">Active</span></li>`).join("") || `<li><span>Not specified</span></li>`}
+              ${p.directorEvents.filter(e => /left/i.test(e._form)).map(e => `<li><span>${escapeHtml(e.name)}</span><span class="mono" style="font-size:12px;">Left ${escapeHtml(e._iso || "")}</span></li>`).join("")}
+            </ul>
+          </div>
+          <div class="fact-box">
+            <h3>Capital &amp; Ownership</h3>
+            <ul class="fact-list">
+              <li><span>Starting capital</span><span class="mono">${p.inc ? fmtInrFull(p.inc.capital_inr) : "—"}</span></li>
+              <li><span>Allotment raised</span><span class="mono">${p.allotments.length ? fmtInrFull(p.allotments.reduce((s, a) => s + (Number(a.raised_inr) || 0), 0)) : "—"}</span></li>
+              <li><span>Shareholders</span><span class="mono">${p.shareholderPoints.length ? p.shareholderPoints.map(s => `${s.count} (${s.fy})`).join(" → ") : "—"}</span></li>
+            </ul>
+          </div>
+          <div class="fact-box">
+            <h3>Loans &amp; Charges</h3>
+            <ul class="fact-list">
+              ${p.loansReg.length === 0 && p.loansRep.length === 0 ? `<li><span>No loan filings recorded</span></li>` : ""}
+              ${p.loansReg.map(l => `<li><span>${escapeHtml(l.lender || "Lender")} (reg.)</span><span class="mono">${fmtInrFull(l.amount_inr)} · ${escapeHtml(l._iso || "")}</span></li>`).join("")}
+              ${p.loansRep.map(l => `<li><span>${escapeHtml(l.lender || "Lender")} (repaid)</span><span class="mono" style="color:${p.loanConflicts.some(c => c.repId === l._id) ? "var(--red)" : "inherit"}">${fmtInrFull(l.amount_inr)} · ${escapeHtml(l._iso || "")}</span></li>`).join("")}
+            </ul>
+          </div>
+        </div>
+      </section>
+    ` : ""}
+
+    <!-- YEAR-BY-YEAR STORY TIMELINE -->
+    ${state.activeTab === "all" || state.activeTab === "governance" ? `
+      <section class="section-card">
+        <div class="section-head">
+          <div>
+            <h2>What happened, year by year</h2>
+            <p>Chronological story across all ${p.fySpan.length} financial years, including missing filings and corporate milestones.</p>
+          </div>
+        </div>
+        <div class="timeline">
+          ${visibleTimeline.map(item => `
+            <div class="tl-item">
+              <div class="tl-dot ${item.dotClass}"></div>
+              <div class="tl-head">
+                <span class="tl-fy">FY ${escapeHtml(item.fy)}</span>
+                ${item.badges}
+              </div>
+              <p class="tl-desc">${escapeHtml(item.text)}</p>
+              <div class="tl-meta"><span>${escapeHtml(item.meta)}</span></div>
+            </div>
+          `).join("")}
+        </div>
+        ${timelineItems.length > 12 ? `
+          <div style="margin-top:16px;">
+            <button class="btn btn-sm" id="btnToggleTimeline" type="button">
+              ${state.showAllTimeline ? "Show fewer years" : `Show all ${timelineItems.length} years`}
+            </button>
+          </div>
+        ` : ""}
+      </section>
+    ` : ""}
+
+    <!-- FULL FILINGS LEDGER (Search, Filter, Pagination) -->
+    ${showLedger ? `
+      <section class="section-card">
+        <div class="section-head">
+          <div>
+            <h2>Filings ledger</h2>
+            <p>Every raw record preserved with exact filing IDs, original dates, reported units, and automated audit flags.</p>
+          </div>
+        </div>
+        <div class="toolbar">
+          <input type="search" class="input search" id="searchInput" placeholder="Search ID, form, FY, director, lender…" value="${escapeHtml(state.searchQuery)}" />
+          <select class="select" id="formFilter" aria-label="Filter by form type">
+            <option value="all" ${state.formFilter === "all" ? "selected" : ""}>All forms (${p.rawCount})</option>
+            ${p.uniqueForms.map(f => `<option value="${escapeHtml(f)}" ${state.formFilter === f ? "selected" : ""}>${escapeHtml(f)}</option>`).join("")}
+          </select>
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--ink-2); cursor:pointer;">
+            <input type="checkbox" id="flagFilter" ${state.onlyFlagged ? "checked" : ""} />
+            Flagged only
+          </label>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Form</th>
+                <th>Filed Date</th>
+                <th>FY</th>
+                <th>Details / Reported</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${pageRows.length === 0 ? `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--muted);">No filings match your filter.</td></tr>` :
+                pageRows.map(r => {
+                  const flags = p.rowFlags.get(r._idx) || [];
+                  const rowCls = r._isSuperseded ? "superseded-row" : flags.length ? "warn-row" : "";
+                  let details = "";
+                  if (r._form.toLowerCase() === "accounts") {
+                    details = `Rev ${escapeHtml(r.revenue)} · Profit ${escapeHtml(r.profit)} (${escapeHtml(r.unit || "?")})${r.note ? ` · ${escapeHtml(r.note)}` : ""}`;
+                  } else if (r._form.toLowerCase() === "annual return") {
+                    details = `${escapeHtml(r.shareholders)} shareholders`;
+                  } else if (/incorporation/i.test(r._form)) {
+                    details = `Capital ${fmtInrFull(Number(r.capital_inr))} · ${(r.directors || []).map(escapeHtml).join(", ")}`;
+                  } else if (/allotment/i.test(r._form)) {
+                    details = `${Number(r.shares || 0).toLocaleString("en-IN")} shares · Raised ${fmtInrFull(Number(r.raised_inr))}`;
+                  } else if (/loan/i.test(r._form)) {
+                    details = `${escapeHtml(r.lender || "")} · ${fmtInrFull(Number(r.amount_inr))}`;
+                  } else if (r.name) {
+                    details = escapeHtml(r.name);
+                  } else if (r.note) {
+                    details = escapeHtml(r.note);
+                  } else {
+                    details = "—";
+                  }
+                  const badgesHtml = flags.length
+                    ? flags.map(fl => `<span class="pill ${/conflict|typo|bad/i.test(fl) ? "red" : /duplicate|superseded/i.test(fl) ? "amber" : "blue"}" style="margin:0 4px 2px 0;">${escapeHtml(fl)}</span>`).join("")
+                    : `<span class="pill teal">OK</span>`;
+                  return `
+                    <tr class="${rowCls}">
+                      <td class="mono">${escapeHtml(r._id)}</td>
+                      <td>${escapeHtml(r._form)}</td>
+                      <td class="mono">${escapeHtml(r._iso || r._rawDate)}${r._dateFormat === "dmy" ? ` <span style="color:var(--amber);font-size:11px;">(was ${escapeHtml(r._rawDate)})</span>` : ""}</td>
+                      <td class="mono">${escapeHtml(r.financial_year || "—")}</td>
+                      <td>${details}</td>
+                      <td>${badgesHtml}</td>
+                    </tr>
+                  `;
+                }).join("")
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <span>Showing ${filteredRows.length === 0 ? 0 : startIdx + 1}–${Math.min(startIdx + state.pageSize, filteredRows.length)} of ${filteredRows.length} entries</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="btn btn-sm" id="btnPrev" type="button" ${state.page <= 1 ? "disabled" : ""}>Previous</button>
+            <span class="mono" style="font-size:12px;">Page ${state.page} / ${totalPages}</span>
+            <button class="btn btn-sm" id="btnNext" type="button" ${state.page >= totalPages ? "disabled" : ""}>Next</button>
+          </div>
+        </div>
+      </section>
+    ` : ""}
+
+    <p class="footer-note">Client-side filings viewer &middot; Zero data leaves your browser &middot; Ready for mobile &amp; desktop</p>
+  `;
+
+  document.getElementById("app").innerHTML = appHtml;
+  bindDynamicListeners(p, totalPages);
+  if (showFinancials) renderCharts(series);
+}
+
+function bindDynamicListeners(p, totalPages) {
+  document.querySelectorAll("[data-unit]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.unit = btn.dataset.unit;
+      renderApp();
+    });
+  });
+  document.querySelectorAll("[data-fix]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.fixSuspectedUnits = btn.dataset.fix === "1";
+      renderApp();
+    });
+  });
+  document.querySelectorAll("[data-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.activeTab = btn.dataset.tab;
+      renderApp();
+    });
+  });
+  const btnTl = document.getElementById("btnToggleTimeline");
+  if (btnTl) btnTl.addEventListener("click", () => {
+    state.showAllTimeline = !state.showAllTimeline;
+    renderApp();
+  });
+
+  const search = document.getElementById("searchInput");
+  if (search) search.addEventListener("input", (e) => {
+    state.searchQuery = e.target.value;
+    state.page = 1;
+    renderApp();
+    const el = document.getElementById("searchInput");
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  });
+
+  const filter = document.getElementById("formFilter");
+  if (filter) filter.addEventListener("change", (e) => {
+    state.formFilter = e.target.value;
+    state.page = 1;
+    renderApp();
+  });
+
+  const flagCb = document.getElementById("flagFilter");
+  if (flagCb) flagCb.addEventListener("change", (e) => {
+    state.onlyFlagged = e.target.checked;
+    state.page = 1;
+    renderApp();
+  });
+
+  const prev = document.getElementById("btnPrev");
+  if (prev) prev.addEventListener("click", () => { if (state.page > 1) { state.page--; renderApp(); } });
+  const next = document.getElementById("btnNext");
+  if (next) next.addEventListener("click", () => { if (state.page < totalPages) { state.page++; renderApp(); } });
+}
+
+function renderCharts(series) {
+  destroyCharts();
+  if (typeof Chart === "undefined") return;
+  const revCanvas = document.getElementById("revenueChart");
+  const profCanvas = document.getElementById("profitChart");
+  if (!revCanvas || !profCanvas) return;
+
+  const divisor = state.unit === "crores" ? 100 : 1;
+  const unitLabel = state.unit === "crores" ? "Cr" : "L";
+  const labels = series.map(s => s.fy);
+  const revVals = series.map(s => s.missing ? null : Number((s.rev / divisor).toFixed(2)));
+  const profVals = series.map(s => s.missing ? null : Number((s.prof / divisor).toFixed(2)));
+
+  const revColors = series.map(s => {
+    if (s.missing) return "transparent";
+    if (s.row && s.row._suspectedUnitTypo) return "rgba(180, 83, 9, 0.25)";
+    return "rgba(15, 118, 110, 0.85)";
+  });
+  const revBorders = series.map(s => {
+    if (s.row && s.row._suspectedUnitTypo) return "#B45309";
+    return "#0F766E";
+  });
+
+  const profColors = series.map(s => {
+    if (s.missing) return "transparent";
+    if (s.row && s.row._suspectedUnitTypo) return "rgba(180, 83, 9, 0.25)";
+    return s.prof < 0 ? "rgba(185, 28, 28, 0.8)" : "rgba(15, 118, 110, 0.85)";
+  });
+  const profBorders = series.map(s => {
+    if (s.row && s.row._suspectedUnitTypo) return "#B45309";
+    return s.prof < 0 ? "#B91C1C" : "#0F766E";
+  });
+
+  revenueChart = new Chart(revCanvas, {
+    type: "bar",
+    data: {
+      labels,
+      datasets: [{
+        label: `Revenue (₹ ${unitLabel})`,
+        data: revVals,
+        backgroundColor: revColors,
+        borderColor: revBorders,
+        borderWidth: 1.5,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const s = series[ctx.dataIndex];
+              if (s.missing) return "Missing Accounts filing";
+              const extra = s.row && s.row._suspectedUnitTypo ? (s.usingAlt ? " (likely crores)" : " (as reported — verify unit)") : "";
+              return `Revenue: ₹${ctx.parsed.y} ${unitLabel}${extra}`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { family: "IBM Plex Mono", size: 11 } } },
+        y: { beginAtZero: true, ticks: { font: { family: "IBM Plex Mono", size: 11 } }, grid: { color: "#E2E8F0" } }
+      }
+    }
+  });
+
+  profitChart = new Chart(profCanvas, {
+    type: "bar",
+    data: {
+      labels,
+      datasets: [{
+        label: `Net profit (₹ ${unitLabel})`,
+        data: profVals,
+        backgroundColor: profColors,
+        borderColor: profBorders,
+        borderWidth: 1.5,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const s = series[ctx.dataIndex];
+              if (s.missing) return "Missing Accounts filing";
+              const m = s.margin !== null ? ` (${s.margin.toFixed(1)}% margin)` : "";
+              return `Net profit: ₹${ctx.parsed.y} ${unitLabel}${m}`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { family: "IBM Plex Mono", size: 11 } } },
+        y: { ticks: { font: { family: "IBM Plex Mono", size: 11 } }, grid: { color: "#E2E8F0" } }
+      }
+    }
+  });
+}
+
+// =========================================================================
+// 7. DATA LOADING, MODAL & DOWNLOAD HANDLERS
+// =========================================================================
+function loadJsonObject(obj, toastMsg) {
+  try {
+    const parsed = analyzeDataset(obj);
+    state.rawObject = obj;
+    state.parsed = parsed;
+    state.mode = parsed.empty ? "empty" : "ready";
+    state.errorMessage = "";
+    state.searchQuery = "";
+    state.formFilter = "all";
+    state.onlyFlagged = false;
+    state.page = 1;
+    state.showAllTimeline = false;
+    state.activeTab = "all";
+    renderApp();
+    if (toastMsg) showToast(toastMsg);
+  } catch (err) {
+    state.mode = "error";
+    state.errorMessage = err.message || String(err);
+    renderApp();
+  }
+}
+
+function loadJsonString(str, toastMsg) {
+  const trimmed = String(str || "").trim();
+  if (!trimmed) {
+    state.mode = "empty";
+    state.parsed = null;
+    state.rawObject = null;
+    renderApp();
+    return;
+  }
+  try {
+    const obj = JSON.parse(trimmed);
+    loadJsonObject(obj, toastMsg);
+  } catch (err) {
+    state.mode = "error";
+    state.errorMessage = `JSON syntax error: ${err.message}`;
+    renderApp();
+  }
+}
+
+function openDataModal() {
+  const modal = document.getElementById("dataModal");
+  const ta = document.getElementById("jsonTextarea");
+  ta.value = state.rawObject ? JSON.stringify(state.rawObject, null, 2) : "";
+  modal.classList.add("open");
+}
+
+function closeDataModal() {
+  document.getElementById("dataModal").classList.remove("open");
+}
+
+document.getElementById("btnOpenData").addEventListener("click", openDataModal);
+document.getElementById("btnCloseModal").addEventListener("click", closeDataModal);
+document.getElementById("dataModal").addEventListener("click", (e) => {
+  if (e.target.id === "dataModal") closeDataModal();
+});
+
+document.getElementById("btnClearText").addEventListener("click", () => {
+  document.getElementById("jsonTextarea").value = "";
+});
+
+document.getElementById("btnParseJson").addEventListener("click", () => {
+  const raw = document.getElementById("jsonTextarea").value;
+  closeDataModal();
+  loadJsonString(raw, "Analyzed custom JSON");
+});
+
+document.getElementById("btnPresetSample").addEventListener("click", () => {
+  document.getElementById("jsonTextarea").value = JSON.stringify(SAMPLE_DATA, null, 2);
+  closeDataModal();
+  loadJsonObject(SAMPLE_DATA, "Loaded Tarangini sample (19 filings)");
+});
+
+document.getElementById("btnPresetLong").addEventListener("click", () => {
+  const longObj = buildLongDataset();
+  document.getElementById("jsonTextarea").value = JSON.stringify(longObj, null, 2);
+  closeDataModal();
+  loadJsonObject(longObj, "Loaded stress test (240 filings)");
+});
+
+document.getElementById("btnPresetEmpty").addEventListener("click", () => {
+  document.getElementById("jsonTextarea").value = JSON.stringify({ company: "Empty Corp Pvt Ltd", filings: [] }, null, 2);
+  closeDataModal();
+  loadJsonObject({ company: "Empty Corp Pvt Ltd", filings: [] }, "Showing empty state");
+});
+
+document.getElementById("btnPresetBad").addEventListener("click", () => {
+  const bad = '{ "company": "Broken JSON Inc", "filings": [ { "id": "X1", bad syntax } ] }';
+  document.getElementById("jsonTextarea").value = bad;
+  closeDataModal();
+  loadJsonString(bad);
+});
+
+// File upload & drag-drop
+const dropzone = document.getElementById("dropzone");
+const fileInput = document.getElementById("fileInput");
+
+function handleFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    document.getElementById("jsonTextarea").value = String(reader.result || "");
+    closeDataModal();
+    loadJsonString(String(reader.result || ""), `Loaded ${file.name}`);
+  };
+  reader.onerror = () => showToast("Could not read file");
+  reader.readAsText(file);
+}
+
+fileInput.addEventListener("change", (e) => {
+  if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+});
+dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("drag"); });
+dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
+dropzone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dropzone.classList.remove("drag");
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+
+// Download JSON
+document.getElementById("btnDownloadJson").addEventListener("click", () => {
+  const obj = state.rawObject || SAMPLE_DATA;
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const slug = String(obj.company || "company").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  a.href = url;
+  a.download = `${slug || "company"}-filings.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("Downloaded JSON");
+});
+
+// Keyboard Escape closes modal
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeDataModal();
+});
+
+// Initial load
+loadJsonObject(SAMPLE_DATA);
+</script>
+</body>
+</html>
